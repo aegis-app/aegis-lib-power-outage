@@ -196,7 +196,9 @@ test("停電情報: 東京電力は実 XML から下書きになり、地区詳�
   assert.equal(draft.utilityName, "東京電力パワーグリッド");
   assert.equal(draft.status, "ongoing");
   assert.equal(draft.totalHouseholds, 20);
-  assert.equal(draft.totalHouseholdsLabel, "約20軒");
+  assert.equal(draft.totalHouseholdsLabel, "約20戸");
+  // 📌 市区町村側の生成ラベルも「戸」で、合計と単位がそろう (監査 F9)
+  assert.equal(draft.municipalities[0].householdsLabel, "約20戸");
   assert.equal(draft.reportedAt, "2026-12-02T22:44:00+09:00");
   assert.equal(draft.sourceUrl, "https://teideninfo.tepco.co.jp/html/12000000000.html");
   assert.equal(draft.municipalities.length, 1);
@@ -307,7 +309,7 @@ test("停電情報: 東北は停電中の市区町村の地区詳細 (JSON) が�
   assert.equal(draft.totalHouseholds, 120);
   const aoba = draft.municipalities.find((m) => m.name === "仙台市青葉区");
   assert.deepEqual(aoba?.districts, [
-    { name: "テスト地区", households: 50, householdsLabel: "約50軒", lessThan: false },
+    { name: "テスト地区", households: 50, householdsLabel: "約50戸", lessThan: false },
   ]);
 });
 
@@ -426,9 +428,10 @@ test("停電情報: 中国は実ページから下書きになり、モーダル
   assert.equal(draft.prefName, "山口県");
   assert.equal(draft.status, "ongoing");
   assert.equal(draft.totalHouseholds, 170);
-  // 📌 合計の表示ラベルは toDraft が全事業者で「軒」に統一する
-  // (市区町村側のラベルは出典の単位「戸」のまま)
-  assert.equal(draft.totalHouseholdsLabel, "約170軒");
+  // 📌 合計の表示ラベルは toDraft が全事業者で「戸」に統一する
+  // (市区町村側のラベルも出典の単位「戸」で、合計と単位がそろう。監査 F9)
+  assert.equal(draft.totalHouseholdsLabel, "約170戸");
+  assert.equal(draft.municipalities[0].householdsLabel, "約170戸");
   assert.equal(draft.reportedAt, "2026-12-03T05:35:00+09:00");
   assert.equal(draft.sourceUrl, CHUGOKU_YAMAGUCHI_URL);
   assert.equal(draft.municipalities.length, 1);

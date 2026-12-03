@@ -69,7 +69,9 @@ export function sumKnown(
   return total;
 }
 
-// 🏷️ 戸数の表示文字列を作る (例: 約1,200軒 / 10戸未満)
+// 🏷️ 戸数の表示文字列を作る (例: 約1,200戸 / 10戸未満)。
+// 📌 数値だけの出典から生成するラベルの単位は、全事業者で
+// 「戸」に統一する (監査 F9: 合計の「軒」と市区町村の「戸」の混在解消)
 export function formatHouseholdLabel(
   households: number,
   lessThan: boolean,
@@ -92,7 +94,7 @@ export interface HouseholdCount {
 // "-" や空は出典各社の「0」表記として 0 に読む
 export function parseHouseholdLabel(
   raw: string,
-  defaultUnit = "軒",
+  defaultUnit = "戸",
 ): HouseholdCount {
   const text = raw.replace(/[\s　]+/g, "");
   if (text === "" || text === "-" || text === "―") {
@@ -243,7 +245,7 @@ export function parseTepcoPrefXml(
     municipalities.push({
       name,
       households,
-      householdsLabel: formatHouseholdLabel(households, false, "軒", true),
+      householdsLabel: formatHouseholdLabel(households, false, "戸", true),
       lessThan: false,
       detailRef: m[1],
     });
@@ -289,7 +291,7 @@ export function parseTepcoCityXml(xml: string): OutageParse<ParsedDistrict[]> {
     districts.push({
       name,
       households,
-      householdsLabel: formatHouseholdLabel(households, false, "軒", true),
+      householdsLabel: formatHouseholdLabel(households, false, "戸", true),
       lessThan: false,
     });
   }
@@ -722,7 +724,7 @@ export function parseTohokuPrefJson(
     municipalities.push({
       name: d.name,
       households: d.count,
-      householdsLabel: formatHouseholdLabel(d.count, false, "軒", true),
+      householdsLabel: formatHouseholdLabel(d.count, false, "戸", true),
       lessThan: false,
       detailRef: typeof d.code === "string" ? d.code : undefined,
     });
@@ -760,7 +762,7 @@ export function parseTohokuCityJson(text: string): OutageParse<ParsedDistrict[]>
       households,
       householdsLabel:
         households !== null
-          ? formatHouseholdLabel(households, false, "軒", true)
+          ? formatHouseholdLabel(households, false, "戸", true)
           : "",
       lessThan: false,
     });
@@ -892,7 +894,8 @@ export function parseChudenPage(
 // 📌 各ノードは { code, name, number, lessthan, children }。
 // number は軒数 (未集計は null)、lessthan は「10軒未満」の印。
 // 表示側の translateNum は number<10 または lessthan=1 を
-// 「10軒未満」と訳すため、こちらも同じ規則で寄せる。
+// 「10軒未満」と訳す。こちらも閾値の規則は同じに寄せるが、
+// 単位は生成ラベルの統一 (監査 F9) で「戸」とする。
 // 📌 木は停電中の地域だけが載る (00.json が {} = 全域停電なし、
 // という作りからも明らか)。県別ファイルはその県に停電がある
 // ときだけ生成されるようで、停電のない県のファイルは
@@ -931,8 +934,8 @@ export const KANSAI_WARD_CITY_CODES: readonly string[] = [
 // 🏷️ 関西の戸数表記 (表示側 translateNum と同じ規則)
 function kansaiHouseholdLabel(households: number | null, lessThan: boolean): string {
   if (households === null) return "";
-  if (lessThan || households < 10) return "10軒未満";
-  return formatHouseholdLabel(households, false, "軒", true);
+  if (lessThan || households < 10) return "10戸未満";
+  return formatHouseholdLabel(households, false, "戸", true);
 }
 
 // 🌳 JSON の生ノードを検証して KansaiAreaNode へ寄せる
@@ -1165,8 +1168,8 @@ export function parseOkidenMapXml(xml: string): OutageParse<ParsedPrefectureOuta
             kHouseholds === null
               ? ""
               : lessThan
-                ? "10軒未満"
-                : formatHouseholdLabel(kHouseholds, false, "軒", true),
+                ? "10戸未満"
+                : formatHouseholdLabel(kHouseholds, false, "戸", true),
           lessThan,
         });
       }
@@ -1175,7 +1178,7 @@ export function parseOkidenMapXml(xml: string): OutageParse<ParsedPrefectureOuta
       name,
       households,
       householdsLabel:
-        households === 0 ? "" : formatHouseholdLabel(households, false, "軒", true),
+        households === 0 ? "" : formatHouseholdLabel(households, false, "戸", true),
       lessThan: false,
       districts,
     });

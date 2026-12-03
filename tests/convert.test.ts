@@ -113,7 +113,7 @@ test("東京電力: 実停電の県別 XML は市区町村・戸数・更新日�
   const futtsu = parsed.value.municipalities.find((m) => m.name === "富津市");
   assert.deepEqual(
     { h: futtsu?.households, l: futtsu?.householdsLabel, ref: futtsu?.detailRef },
-    { h: 20, l: "約20軒", ref: "12226000000" },
+    { h: 20, l: "約20戸", ref: "12226000000" },
   );
   // 📌 停電の無い市区町村は <停電軒数> の要素自体が無く、0 と読む
   const others = parsed.value.municipalities.filter((m) => m.name !== "富津市");
@@ -136,7 +136,7 @@ test("東京電力: 市区町村別 XML は地区別の内訳が読める", () =
   assert.ok(parsed.ok);
   assert.deepEqual(
     parsed.value.map((d) => [d.name, d.households, d.householdsLabel]),
-    [["金谷", 20, "約20軒"]],
+    [["金谷", 20, "約20戸"]],
   );
 });
 
@@ -314,7 +314,7 @@ test("東北電力: 県別 JSON は全市区町村と時点が読める", () => 
   assert.equal(nonzero.value.totalHouseholds, 165);
   const aoba = nonzero.value.municipalities.find((m) => m.name === "仙台市青葉区");
   assert.equal(aoba?.households, 120);
-  assert.equal(aoba?.householdsLabel, "約120軒");
+  assert.equal(aoba?.householdsLabel, "約120戸");
   assert.equal(aoba?.detailRef, "04101");
 });
 
@@ -388,7 +388,7 @@ test("関西電力: 未知の県コードや壊れた JSON は解釈健全性の
   );
 });
 
-test("関西電力: 県の木は市区町村・地区・10軒未満・未集計が読める", () => {
+test("関西電力: 県の木は市区町村・地区・10戸未満・未集計が読める", () => {
   const parsed = parseKansaiTree(fixtureText("outage-kansai-27-nonzero.json"), "27");
   assert.ok(parsed.ok && parsed.value);
   const reportedAt = parseKansaiLastModified(fixtureText("outage-kansai-lastmodified.json"));
@@ -398,16 +398,16 @@ test("関西電力: 県の木は市区町村・地区・10軒未満・未集計�
   assert.equal(pref.reportedAt, "2026-12-02T19:28:00+09:00");
   const byName = new Map(pref.municipalities.map((m) => [m.name, m]));
   assert.equal(byName.get("大阪市")?.households, 210);
-  assert.equal(byName.get("大阪市")?.householdsLabel, "約210軒");
+  assert.equal(byName.get("大阪市")?.householdsLabel, "約210戸");
   assert.deepEqual(
     byName.get("豊中市")?.districts?.map((d) => [d.name, d.households, d.householdsLabel]),
     [
-      ["本町", 30, "約30軒"],
-      ["新千里東町", 20, "約20軒"],
+      ["本町", 30, "約30戸"],
+      ["新千里東町", 20, "約20戸"],
     ],
   );
-  // 10軒未満は表示側 (translateNum) と同じ規則で寄せる
-  assert.equal(byName.get("島本町")?.householdsLabel, "10軒未満");
+  // 10戸未満は表示側 (translateNum) と同じ閾値規則で寄せる (単位は「戸」に統一)
+  assert.equal(byName.get("島本町")?.householdsLabel, "10戸未満");
   assert.equal(byName.get("島本町")?.lessThan, true);
   // 未集計 (number=null) は軒数なしで残る
   assert.equal(byName.get("能勢町")?.households, null);
@@ -440,21 +440,21 @@ test("沖縄電力: 停電なしの実 XML は健全で市区町村なし", () =
   assert.equal(parsed.value.reportedAt, null);
 });
 
-test("沖縄電力: 市町村・小字・丁目の前置・10軒未満が読める", () => {
+test("沖縄電力: 市町村・小字・丁目の前置・10戸未満が読める", () => {
   const parsed = parseOkidenMapXml(fixtureText("outage-okiden-nonzero.xml"));
   assert.ok(parsed.ok);
   assert.equal(parsed.value.totalHouseholds, 150);
   assert.equal(parsed.value.reportedAt, "2026-12-02T19:00:00+09:00");
   const byName = new Map(parsed.value.municipalities.map((m) => [m.name, m]));
   assert.equal(byName.get("那覇市")?.households, 120);
-  assert.equal(byName.get("那覇市")?.householdsLabel, "約120軒");
+  assert.equal(byName.get("那覇市")?.householdsLabel, "約120戸");
   assert.deepEqual(
     byName.get("那覇市")?.districts?.map((d) => [d.name, d.households, d.householdsLabel]),
     [
       // 小字名が「○丁目」なら大字名を前置する (表示側と同じ)
-      ["首里汀良町1丁目", 70, "約70軒"],
-      ["首里汀良町2丁目", 5, "10軒未満"],
-      ["古島", 45, "約45軒"],
+      ["首里汀良町1丁目", 70, "約70戸"],
+      ["首里汀良町2丁目", 5, "10戸未満"],
+      ["古島", 45, "約45戸"],
     ],
   );
   assert.equal(byName.get("浦添市")?.households, 30);

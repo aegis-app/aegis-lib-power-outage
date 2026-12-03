@@ -34,7 +34,7 @@ export interface PowerOutageDistrict {
   name: string;
   // 🔢 停電戸数 (出典が数値を出さない場合は null)
   households: number | null;
-  // 🏷️ 表示用の戸数文字列 (例: "約200軒" / "10戸未満"。数値が無い場合は "")
+  // 🏷️ 表示用の戸数文字列 (例: "約200戸" / "10戸未満"。数値が無い場合は "")
   householdsLabel: string;
   // 🔢 「未満」表記かどうか (households は上限値として読む)
   lessThan: boolean;
@@ -46,7 +46,7 @@ export interface PowerOutageMunicipality {
   name: string;
   // 🔢 停電戸数 (出典が市区町村別の数値を出さない場合は null)
   households: number | null;
-  // 🏷️ 表示用の戸数文字列 (例: "約1,200軒" / "10戸未満")
+  // 🏷️ 表示用の戸数文字列 (例: "約1,200戸" / "10戸未満")
   householdsLabel: string;
   // 🔢 「未満」表記かどうか (households は上限値として読む)
   lessThan: boolean;
@@ -71,7 +71,7 @@ export interface PowerOutageEvent extends A2sEventBase {
   // 🔢 県内の合計停電戸数 (出典の公表値の合計。丸め・未満を含む
   // ため目安値。数値が1件も取れない場合は null)
   totalHouseholds: number | null;
-  // 🏷️ 合計の表示用文字列 (例: "約1,240軒"。合計が null の場合は "")
+  // 🏷️ 合計の表示用文字列 (例: "約1,240戸"。合計が null の場合は "")
   totalHouseholdsLabel: string;
   // 🕐 出典データの時点 (ISO 8601。出典に時刻が無い場合は null)
   reportedAt: string | null;

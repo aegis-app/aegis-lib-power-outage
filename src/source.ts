@@ -255,7 +255,7 @@ function toDraft(
     totalHouseholds: total,
     totalHouseholdsLabel:
       total !== null && total > 0
-        ? formatHouseholdLabel(total, false, "軒", true)
+        ? formatHouseholdLabel(total, false, "戸", true)
         : "",
     reportedAt: parsed.reportedAt,
     time: parsed.reportedAt ?? "",
