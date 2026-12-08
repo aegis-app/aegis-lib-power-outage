@@ -39,6 +39,10 @@
 //   (vue-components.js の translateNum / テンプレート) から
 //   確定した {code, name, number, lessthan, children} 形式に
 //   沿って作ったもので、停電中の実 JSON は当日取得できなかった
+//   outage-kansai-00-nonzero-noroot.json / outage-kansai-29-nonzero.json
+//   は 2026-12-08 の実物 (奈良県 五條市 10戸の停電中)。全域ファイルは
+//   ルートから code / name が無くなった形式変更後の形で、県別ファイルの
+//   ルートには従来通り code / name がある
 // - 中国電力ネットワーク (2026-12-03 の実停電を捕捉。判断記録 34):
 //   outage-chugoku-35-nonzero.html (山口県ページ全文。周南市 約170戸)
 //   outage-chugoku-35215-modal-nonzero.html (周南市のモーダル全文。
@@ -369,6 +373,38 @@ test("関西電力: 全域ファイルは停電中の県だけが子に載る", 
     parsed.value.children.map((c) => [c.code, c.name, c.households]),
     [["27", "大阪府", 330]],
   );
+});
+
+test("関西電力: ルートに code / name が無い全域ファイル (2026-12-08 の実物) も読める", () => {
+  const parsed = parseKansaiTree(fixtureText("outage-kansai-00-nonzero-noroot.json"), "00");
+  assert.ok(parsed.ok && parsed.value);
+  // ルートの code は取得元 (00.json) から決まる期待値で補われる
+  assert.equal(parsed.value.code, "00");
+  assert.equal(parsed.value.households, 10);
+  assert.deepEqual(
+    parsed.value.children.map((c) => [c.code, c.name, c.households]),
+    [["29", "奈良県", 10]],
+  );
+});
+
+test("関西電力: ルートの補完はルートだけに効き、子の欠落と code 不一致は従来通り失敗する", () => {
+  // 子ノードの code 欠落は補完されず失敗する
+  assert.equal(
+    parseKansaiTree('{"number":10,"children":[{"name":"奈良県","number":10}]}', "00").ok,
+    false,
+  );
+  // ルートに code が存在して期待値と違えば従来通り失敗する
+  assert.equal(
+    parseKansaiTree('{"code":"27","name":"大阪府","number":10}', "00").ok,
+    false,
+  );
+  // 県別ファイルでもルートの code 欠落は期待値で補われる
+  const pref = parseKansaiTree(
+    '{"name":"奈良県","number":10,"children":[{"code":"29207","name":"五條市","number":10}]}',
+    "29",
+  );
+  assert.ok(pref.ok && pref.value);
+  assert.equal(pref.value.code, "29");
 });
 
 test("関西電力: 未知の県コードや壊れた JSON は解釈健全性の失敗になる", () => {

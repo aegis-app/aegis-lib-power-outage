@@ -996,7 +996,24 @@ export function parseKansaiTree(
     return { ok: false, reason: "関西電力送配電: ルートがオブジェクトではありません" };
   }
   if (Object.keys(data).length === 0) return { ok: true, value: null };
-  const parsed = kansaiNode(data, 0);
+  // 2026-12-08 実測: 全域ファイル (00.json) のルートから code と
+  // name が無くなった (関西電力送配電側の形式変更。2026-12-02 の
+  // 実物確認時点ではルートに code "00" と name があった)。県別・
+  // 市別ファイルのルートには従来通り code / name が残っている。
+  // ファイルの同一性は取得元 URL で決まるため、ルートに限って
+  // code が欠けていれば expectedCode を、name が欠けていれば
+  // 仮の名前を補って受理する。code が存在する場合は従来通り
+  // expectedCode との一致を要求し、子ノードの検証 (kansaiNode の
+  // 再帰側) は従来通り厳密なままにする。
+  const rootRaw = data as Record<string, unknown>;
+  const rootFilled: Record<string, unknown> = { ...rootRaw };
+  if (rootFilled.code === undefined || rootFilled.code === null) {
+    rootFilled.code = expectedCode;
+  }
+  if (rootFilled.name === undefined || rootFilled.name === null) {
+    rootFilled.name = "名称なし";
+  }
+  const parsed = kansaiNode(rootFilled, 0);
   if ("error" in parsed) {
     return { ok: false, reason: `関西電力送配電: ${parsed.error}` };
   }

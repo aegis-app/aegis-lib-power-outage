@@ -355,6 +355,28 @@ test("停電情報: 関西は停電のある県だけ県別 JSON を読み、政
   );
 });
 
+test("停電情報: 関西はルートに code が無い全域ファイル (2026-12-08 の実物) でも取り込める", async () => {
+  const snapshots = await fetchPowerOutageSnapshots({
+    fetchText: stubFetch(
+      new Map<string, string | Error>([
+        [`${KANSAI_BASE}00.json`, fixtureText("outage-kansai-00-nonzero-noroot.json")],
+        [`${KANSAI_BASE}29.json`, fixtureText("outage-kansai-29-nonzero.json")],
+      ]),
+    ),
+  });
+  assert.deepEqual(
+    snapshots.failures.filter((f) => f.scope.startsWith("kansai-td:")),
+    [],
+  );
+  const draft = snapshots.drafts.find((d) => d.key === "power-outage:kansai-td:29");
+  assert.ok(draft);
+  assert.equal(draft.totalHouseholds, 10);
+  assert.deepEqual(
+    draft.municipalities.map((m) => [m.name, m.households]),
+    [["五條市", 10]],
+  );
+});
+
 test("停電情報: 関西の全域ファイルが読めなければ全県が見送られる", async () => {
   const snapshots = await fetchPowerOutageSnapshots({
     fetchText: stubFetch(new Map([[`${KANSAI_BASE}00.json`, new Error("network down")]])),

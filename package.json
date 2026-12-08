@@ -1,6 +1,6 @@
 {
   "name": "aegis-lib-power-outage",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "license": "MIT",
   "description": "停電情報 (一般送配電事業者10社の公開ページ) の取り込みライブラリ (Aegis ハブ種別ライブラリ)",
   "type": "module",
