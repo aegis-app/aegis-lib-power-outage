@@ -32,7 +32,7 @@ Aegis ハブ (aegis-alert-system) の `src/sources/power-outage.ts` /
 
 Python 版: 兄弟リポジトリ `aegis-lib-power-outage-py` (同じ
 フィクスチャを契約として、出力の一致を契約テストで固定している。
-二言語方針は `../SPLIT-PLAN.md` 参照)
+二言語方針は `https://github.com/aegis-app/aegis-lib-core/blob/main/SPLIT-PLAN.md` 参照)
 
 📌 ハブ側に残るもの: ポーリング間隔の設定
 (A2S_POWER_OUTAGE_INTERVAL_MS) とストア統合はハブの担当で、
